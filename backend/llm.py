@@ -248,5 +248,7 @@ class Recorder:
 def get_client(provider: str | None = None, fixture: str | None = None) -> LLMClient:
     provider = provider or config.LLM_PROVIDER
     if provider == "replay":
-        return ReplayLLM(fixture or (config.ROOT / "eval" / "fixtures" / "ergo_run1.json"))
+        fx = config.ROOT / "eval" / "fixtures"
+        default = fx / "ergo_run1.json" if (fx / "ergo_run1.json").exists() else fx / "stub_partial.json"
+        return ReplayLLM(fixture or config.REPLAY_FIXTURE or default)
     return BedrockErgo()

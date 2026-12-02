@@ -27,8 +27,18 @@ def row_key(element_id: str, current: str) -> tuple[str, str]:
     return element_id, norm_ws(current).lower()
 
 
-def locked(r: BriefRow) -> bool:
-    return r.edited or r.status in ("accepted", "rejected")
+def locked(r: BriefRow, source: str = "") -> bool:
+    """Edited/rejected rows are hard-locked. Accepted rows can only be updated from the
+    user's own answer (e.g. filling a TBD they accepted); they then go back to review."""
+    if r.edited or r.status == "rejected":
+        return True
+    return r.status == "accepted" and "User answer" not in source
+
+
+def reopen(r: BriefRow, why: str) -> None:
+    if r.status == "accepted":
+        r.status = "needs_review"
+        r.warnings = [w for w in r.warnings if not w.startswith("Updated from")] + [why]
 
 
 def upsert_row(state: SessionState, ctx: Context, *, element_id: str, current_value: str, new_value: str,
@@ -40,8 +50,9 @@ def upsert_row(state: SessionState, ctx: Context, *, element_id: str, current_va
     if existing is None:  # same element, previous unverified attempt -> replace it
         existing = next((r for r in state.rows if r.element_id == element_id and r.verification == "UNVERIFIED"
                          and r.origin == origin and not locked(r)), None)
-    if existing and locked(existing):
+    if existing and locked(existing, source):
         return existing, "locked"
+    was_accepted = bool(existing and existing.status == "accepted")
     el = resolve_element(element_id, ctx)
     row = existing or BriefRow(id=_next_id("R", [r.id for r in state.rows]), element_id=element_id, element="",
                                current_value="", new_value="", location="", reason="", source="", origin="agent",
@@ -52,6 +63,9 @@ def upsert_row(state: SessionState, ctx: Context, *, element_id: str, current_va
     row.warnings = list(warnings or [])
     row.status = "pending"
     verify_row(row, ctx, state)
+    if was_accepted:
+        row.status = "needs_review"
+        row.warnings.append(f"Updated from {source} after you accepted it: please re-review.")
     if existing is None:
         state.rows.append(row)
     if row.verification in ("VERIFIED", "VERIFIED_SHEET"):

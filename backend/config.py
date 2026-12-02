@@ -25,6 +25,7 @@ ERGO_MODEL_ID = os.getenv("ERGO_MODEL_ID", "")
 # "bedrock" = real Ergo calls. "replay" = replay a recorded transcript from
 # eval/fixtures (offline dev / demo fallback; clearly labelled in the UI).
 LLM_PROVIDER = os.getenv("LLM_PROVIDER", "bedrock")
+REPLAY_FIXTURE = os.getenv("REPLAY_FIXTURE", "")
 MAX_TOOL_CALLS = int(os.getenv("MAX_TOOL_CALLS", "40"))
 PRICE_IN_PER_M = float(os.getenv("PRICE_IN_PER_M", "1.0"))
 PRICE_OUT_PER_M = float(os.getenv("PRICE_OUT_PER_M", "3.0"))

@@ -20,7 +20,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from .brief import Emit, add_conflict, add_dnc, add_question, locked, upsert_row
+from .brief import Emit, add_conflict, add_dnc, add_question, locked, reopen, upsert_row
 from .context import Context
 from .models import BriefRow, Conflict, Question, SessionState
 from .netqty import convert_net_quantity
@@ -467,7 +467,7 @@ class RuleEngine:
             num = re.search(r"\d+(?:\.\d+)?", q.answer)
             for f in q.fills:
                 r = rows.get(f.get("row_id", ""))
-                if not r or locked(r) or not num:
+                if not r or locked(r, f"User answer {q.id}") or not num or r.source == f"User answer {q.id}":
                     continue
                 n = float(num.group())
                 if f["mode"] == "number" and f.get("placeholder", "__") in r.new_value:
@@ -488,7 +488,10 @@ class RuleEngine:
                 r.new_value = new
                 r.source = f"User answer {q.id}"
                 r.reason += f" Filled from your answer to {q.id}."
-                r.status = "pending"
+                if r.status == "accepted":
+                    reopen(r, f"Updated from your answer {q.id} after you accepted it: please re-review.")
+                else:
+                    r.status = "pending"
                 self.emit("rule", f"Filled {r.id} from your answer {q.id}: \"{new}\"", {"row_id": r.id})
         for c in self.s.conflicts:
             res = (c.resolution or "").lower()
