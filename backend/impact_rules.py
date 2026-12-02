@@ -335,8 +335,11 @@ class RuleEngine:
             tag = next((e for e in self.ctx.artwork.elements if e.text and norm_ws(old) in norm_ws(e.text)), None)
             if tag:
                 _, msg, fits = fit_check(tag.lines, tag.line_widths, new, tag.size)
-                self.row("R-COPY-1", tag.id, norm_ws(old), new, "Marketing is replacing the line with new copy.",
-                         confidence="high", warnings=[msg] if not fits else [msg], source=t.sentences.get("copy"))
+                r = self.row("R-COPY-1", tag.id, norm_ws(old), new, "Marketing is replacing the line with new copy.",
+                             confidence="high", warnings=None if fits else [msg], source=t.sentences.get("copy"))
+                # a passing fit check is information for the designer, not a warning that demands review
+                if r and fits and "Copy-fit" not in r.reason:
+                    r.reason = f"{r.reason} {msg}"
 
         # ---- barcode
         if t.barcode and el.get("back.barcode"):

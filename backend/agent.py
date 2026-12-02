@@ -75,7 +75,9 @@ def run_agent(state: SessionState, *, llm: LLMClient | None = None, sink: Callab
     rerun = state.run_count > 0
     emit("status", "Re-running with your answers…" if rerun else "Reading the email…")
     try:
-        llm = llm or get_client(state.provider)
+        llm = llm or get_client(state.provider, run_index=state.run_count)
+        if hasattr(llm, "new_run"):
+            llm.new_run()  # Recorder: keep each run's turns separate
         state.provider = llm.name
         if llm.name == "replay":
             emit("warning", f"Offline mode: replaying a recorded Ergo transcript ({getattr(llm, 'label', '')}). "

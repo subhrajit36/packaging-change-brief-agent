@@ -112,11 +112,11 @@ def main() -> None:
     st = SessionState(id="eval-" + uuid.uuid4().hex[:6], created_at=datetime.now(timezone.utc).isoformat(),
                       email=config.SAMPLE_EMAIL.read_text(encoding="utf-8"), artwork_path=str(config.SAMPLE_ARTWORK),
                       spec_path=str(config.SAMPLE_SPEC), provider=a.provider)
-    llm = get_client(a.provider, a.fixture)
+    llm = get_client(a.provider, a.fixture, run_index=0)
     run_agent(st, llm=llm)
     first = score(st, exp)
     answer_all(st, answers)
-    run_agent(st, llm=llm)
+    run_agent(st, llm=get_client(a.provider, a.fixture, run_index=1))
     second = score(st, exp)
     if a.json:
         print(json.dumps({"pass1": first, "pass2": second}, indent=1))

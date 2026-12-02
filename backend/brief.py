@@ -7,6 +7,7 @@ go through these, so the invariants live in one place:
 """
 from __future__ import annotations
 
+import difflib
 import re
 from typing import Callable
 
@@ -78,6 +79,11 @@ def upsert_row(state: SessionState, ctx: Context, *, element_id: str, current_va
 
 
 def add_conflict(state: SessionState, **kw) -> Conflict:
+    # a re-run (or a chatty model) may raise the same conflict again: reuse it
+    desc = norm_ws(kw["description"]).lower()
+    for c in state.conflicts:
+        if difflib.SequenceMatcher(None, desc, norm_ws(c.description).lower()).ratio() > 0.8:
+            return c
     c = Conflict(id=_next_id("C", [c.id for c in state.conflicts]), **kw)
     state.conflicts.append(c)
     return c

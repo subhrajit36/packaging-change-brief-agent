@@ -200,21 +200,26 @@ def model_capabilities(model_id: str | None = None, region: str | None = None) -
 
 # ---------------------------------------------------------------- Replay
 class ReplayLLM:
-    """Replays assistant turns from a recorded transcript, in order."""
+    """Replays assistant turns from a recorded transcript, in order.
+
+    Fixture format: {"runs": [[turn, ...], [turn, ...]]}, one list per agent run
+    (first run, re-run after answers, ...). {"turns": [...]} is a single run.
+    """
 
     name = "replay"
 
-    def __init__(self, path: str | Path):
+    def __init__(self, path: str | Path, run_index: int = 0):
         data = json.loads(Path(path).read_text(encoding="utf-8"))
         self.model = data.get("model", "replay")
         self.label = data.get("label", Path(path).stem)
-        self.turns: list[dict] = data["turns"]
+        runs: list[list[dict]] = data.get("runs") or [data["turns"]]
+        self.turns: list[dict] = runs[run_index] if run_index < len(runs) else []
         self.i = 0
 
     def converse(self, system, messages, tools, *, on_delta=None, on_retry=None, max_tokens=4096) -> Turn:
         if self.i >= len(self.turns):
-            msg = {"role": "assistant", "content": [{"text": "(end of recorded transcript)"}]}
-            return Turn(msg, "(end of recorded transcript)", [], "end_turn", 0, 0, 0, self.model)
+            txt = "(no more recorded turns for this run)"
+            return Turn({"role": "assistant", "content": [{"text": txt}]}, txt, [], "end_turn", 0, 0, 0, self.model)
         t = self.turns[self.i]
         self.i += 1
         content = t["message"]["content"]
@@ -233,22 +238,27 @@ class Recorder:
     def __init__(self, inner: LLMClient, path: Path, label: str):
         self.inner, self.path, self.label = inner, path, label
         self.name, self.model = inner.name, inner.model
-        self.turns: list[dict] = []
+        self.runs: list[list[dict]] = [[]]
+
+    def new_run(self) -> None:
+        """Call between agent runs (first pass, re-run after answers)."""
+        if self.runs[-1]:
+            self.runs.append([])
 
     def converse(self, system, messages, tools, **kw) -> Turn:
         t = self.inner.converse(system, messages, tools, **kw)
-        self.turns.append({"message": t.message, "stop_reason": t.stop_reason, "input_tokens": t.input_tokens,
-                           "output_tokens": t.output_tokens, "latency_ms": t.latency_ms})
+        self.runs[-1].append({"message": t.message, "stop_reason": t.stop_reason, "input_tokens": t.input_tokens,
+                              "output_tokens": t.output_tokens, "latency_ms": t.latency_ms})
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.path.write_text(json.dumps({"model": self.model, "label": self.label, "turns": self.turns}, indent=1),
+        self.path.write_text(json.dumps({"model": self.model, "label": self.label, "runs": self.runs}, indent=1),
                              encoding="utf-8")
         return t
 
 
-def get_client(provider: str | None = None, fixture: str | None = None) -> LLMClient:
+def get_client(provider: str | None = None, fixture: str | None = None, run_index: int = 0) -> LLMClient:
     provider = provider or config.LLM_PROVIDER
     if provider == "replay":
         fx = config.ROOT / "eval" / "fixtures"
         default = fx / "ergo_run1.json" if (fx / "ergo_run1.json").exists() else fx / "stub_partial.json"
-        return ReplayLLM(fixture or config.REPLAY_FIXTURE or default)
+        return ReplayLLM(fixture or config.REPLAY_FIXTURE or default, run_index)
     return BedrockErgo()
