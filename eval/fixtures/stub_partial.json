@@ -1,0 +1,27 @@
+{
+ "model": "stub (hand-written, NOT a model)",
+ "label": "hand-written stub for offline loop testing: deliberately incomplete",
+ "turns": [
+  {"message": {"role": "assistant", "content": [
+    {"text": "I'll start by listing the back panel elements."},
+    {"toolUse": {"toolUseId": "t1", "name": "list_elements", "input": {"panel": "back"}}}]},
+   "input_tokens": 2100, "output_tokens": 60, "latency_ms": 900},
+  {"message": {"role": "assistant", "content": [
+    {"toolUse": {"toolUseId": "t2", "name": "get_element", "input": {"id": "back.net_weight"}}},
+    {"toolUse": {"toolUseId": "t3", "name": "search_artwork", "input": {"query": "tail fins"}}}]},
+   "input_tokens": 3400, "output_tokens": 80, "latency_ms": 700},
+  {"message": {"role": "assistant", "content": [
+    {"text": "Proposing the explicit changes."},
+    {"toolUse": {"toolUseId": "t4", "name": "propose_change", "input": {"element_id": "back.net_weight", "current_value": "480g", "new_value": "600g", "reason": "Pack size increase.", "source": "Hi team, we are moving Berry Crunch from 480 g to 600 g from the next production run.", "origin": "email", "confidence": "high"}}},
+    {"toolUse": {"toolUseId": "t5", "name": "propose_change", "input": {"element_id": "back.storage", "current_value": "Start tapping, swishing & shaking your tail fins!", "new_value": "Berry good mornings start with a splash of crunch", "reason": "Marketing copy replacement.", "source": "Please remove the line \"Start tapping, swishing & shaking your tail fins!\" as marketing is replacing it with new copy \"Berry good mornings start with a splash of crunch\".", "origin": "email", "confidence": "high"}}},
+    {"toolUse": {"toolUseId": "t6", "name": "propose_change", "input": {"element_id": "back.ingredients", "current_value": "Honey (1%)", "new_value": "Date Syrup (1%)", "reason": "Honey replaced with date syrup.", "source": "We are also simplifying the recipe: the oil is now sunflower oil only, and we are replacing the honey with date syrup.", "origin": "email", "confidence": "high"}}}]},
+   "input_tokens": 4100, "output_tokens": 420, "latency_ms": 2100},
+  {"message": {"role": "assistant", "content": [
+    {"text": "The tagline row was unverified: I cited the wrong element. Correcting it to back.tagline."},
+    {"toolUse": {"toolUseId": "t7", "name": "propose_change", "input": {"element_id": "back.tagline", "current_value": "Start tapping, swishing & shaking your tail fins!", "new_value": "Berry good mornings start with a splash of crunch", "reason": "Marketing copy replacement.", "source": "Please remove the line \"Start tapping, swishing & shaking your tail fins!\" as marketing is replacing it with new copy \"Berry good mornings start with a splash of crunch\".", "origin": "email", "confidence": "high"}}},
+    {"toolUse": {"toolUseId": "t8", "name": "raise_conflict", "input": {"description": "Honey is declared as 1% on the artwork but 9% on the content sheet.", "evidence": ["back.ingredients", "sheet.Ingredient List"], "options": ["Ask R&D", "Artwork is correct (1%)", "Sheet is correct (9%)"], "severity": "warning"}}},
+    {"toolUse": {"toolUseId": "t9", "name": "mark_do_not_change", "input": {"element_id": "front_top_flap.logo", "reason": "Brand logo."}}},
+    {"toolUse": {"toolUseId": "t10", "name": "finish", "input": {"summary": "Stub run: 3 explicit changes, 1 conflict."}}}]},
+   "input_tokens": 5200, "output_tokens": 380, "latency_ms": 1800}
+ ]
+}

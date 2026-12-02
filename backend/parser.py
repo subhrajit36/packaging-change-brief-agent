@@ -91,6 +91,22 @@ class TextObj:
     def text(self) -> str:
         return norm_ws(" ".join(self.lines))
 
+    @property
+    def line_widths(self) -> list[float]:
+        if not self.horizontal:
+            return []
+        out: list[list[Glyph]] = [[]]
+        for g in self.glyphs:
+            if out[-1] and abs(g.oy - out[-1][-1].oy) > 0.5 * g.size:
+                out.append([])
+            out[-1].append(g)
+        res = []
+        for line in out:
+            ink = [g for g in line if g.ch.strip()]
+            if ink:
+                res.append(round(max(g.x1 for g in ink) - min(g.x0 for g in ink), 1))
+        return res
+
 
 def _color_int(c) -> int:
     if isinstance(c, int):
@@ -419,6 +435,12 @@ def parse_artwork(pdf_path: str | Path) -> ParsedArtwork:
                 bands[-1].append(o)
             else:
                 bands.append([o])
+        group = pymupdf.Rect()
+        for o in icon_objs:
+            group |= o.bbox
+        gp = panel_of(group, panels)
+        add(Element(id=f"{gp}.nutrient_icons", panel=gp, label="Front-of-pack nutrient icons (all 5)", kind="graphic",
+                    text=None, bbox=_to_bbox(group), notes=["Group of the 5 per-serving icons; values depend on recipe."]))
         for name, band in zip(GDA_NAMES, bands):
             band.sort(key=lambda o: (o.bbox.x0 > 100, o.bbox.y0, o.bbox.x0))  # label/values first, % pill last
             r = pymupdf.Rect()
@@ -451,7 +473,8 @@ def parse_artwork(pdf_path: str | Path) -> ParsedArtwork:
         if not o.horizontal:
             notes.append("Curved/rotated text.")
         add(Element(id=f"{p}.{suffix}", panel=p, label=label, kind="text", text=o.text, lines=o.lines,
-                    bbox=_to_bbox(o.bbox), font=o.font, size=round(o.size, 1), notes=notes))
+                    bbox=_to_bbox(o.bbox), font=o.font, size=round(o.size, 1), notes=notes,
+                    line_widths=o.line_widths))
         used.add(id(o))
 
     # --- graphics without a text layer

@@ -1,0 +1,20 @@
+{
+ "_doc": "Canned answers. A question/conflict gets the answer of the first entry whose keywords all appear in its text.",
+ "questions": [
+  {"match": ["serving size"], "answer": "85 g (same as today)"},
+  {"match": ["date syrup"], "answer": "2%"},
+  {"match": ["order"], "answer": "Order unchanged; swap in place"},
+  {"match": ["carton"], "answer": "Same carton, fuller fill"},
+  {"match": ["dieline"], "answer": "Same carton, fuller fill"},
+  {"match": ["allergen"], "answer": "Confirmed, no new allergens"},
+  {"match": ["gs1"], "answer": "Next week; agency inserts on receipt"},
+  {"match": ["barcode"], "answer": "Next week; agency inserts on receipt"},
+  {"match": [""], "answer": "Values will follow from R&D; release brief with TBD"}
+ ],
+ "conflicts": [
+  {"match": ["net"], "answer": "Add \"NET WT 21.1 OZ (1 LB 5.1 OZ) 600g\" to the bottom 30% of the front panel"},
+  {"match": ["no added sugar"], "answer": "Remove the \"No Added Sugar\" badge"},
+  {"match": ["honey"], "answer": "Ask R&D"},
+  {"match": [""], "answer": "Acknowledged"}
+ ]
+}

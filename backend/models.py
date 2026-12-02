@@ -33,6 +33,7 @@ class Element(BaseModel):
     size: float | None = None
     hidden: bool = False  # occluded by later artwork (leftover layer)
     notes: list[str] = Field(default_factory=list)
+    line_widths: list[float] = Field(default_factory=list)  # pt, for the copy-fit check
 
 
 class Panel(BaseModel):
@@ -90,6 +91,8 @@ class Conflict(BaseModel):
     origin: Origin = "agent"
     resolution: str | None = None
     severity: Literal["blocking", "warning", "info"] = "warning"
+    rule_id: str | None = None  # set when a deterministic rule raised it or recognised it
+    recommendation: str | None = None
 
 
 class Question(BaseModel):
@@ -101,6 +104,9 @@ class Question(BaseModel):
     origin: Origin = "agent"
     answer: str | None = None
     related_elements: list[str] = Field(default_factory=list)
+    rule_id: str | None = None
+    # deterministic fill-in: when answered, replace `placeholder` in these row ids' new_value
+    fills: list[dict] = Field(default_factory=list)
 
 
 class DoNotChange(BaseModel):
@@ -130,3 +136,35 @@ class AgentEvent(BaseModel):
     kind: Literal["status", "thinking", "tool", "row", "conflict", "question", "dnc", "rule", "warning", "error", "done"]
     message: str
     data: dict | None = None
+
+
+class ToolCallLog(BaseModel):
+    n: int
+    name: str
+    input: dict
+    output_summary: str
+    ok: bool
+    ms: int
+
+
+class SessionState(BaseModel):
+    """Everything about one brief. Stored as one JSON blob in SQLite."""
+
+    id: str
+    created_at: str
+    email: str
+    artwork_path: str
+    spec_path: str
+    run_count: int = 0
+    running: bool = False
+    provider: str = "bedrock"
+    rows: list[BriefRow] = Field(default_factory=list)
+    conflicts: list[Conflict] = Field(default_factory=list)
+    questions: list[Question] = Field(default_factory=list)
+    do_not_change: list[DoNotChange] = Field(default_factory=list)
+    events: list[AgentEvent] = Field(default_factory=list)
+    llm_calls: list[LLMCallLog] = Field(default_factory=list)
+    tool_calls: list[ToolCallLog] = Field(default_factory=list)
+    agent_summary: str | None = None
+    error: str | None = None
+    finalised: bool = False

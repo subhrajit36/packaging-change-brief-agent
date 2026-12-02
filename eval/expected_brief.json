@@ -1,0 +1,47 @@
+{
+ "_doc": "Ground truth from the project brief section 6. Rows match by element_id (+ current_contains when one element has several rows). Conflicts/questions match if ANY keyword group is fully contained in the text (case-insensitive).",
+ "rows_must": [
+  {"id": "net_weight", "element_id": "back.net_weight"},
+  {"id": "oil", "element_id": "back.ingredients", "current_contains": "oil"},
+  {"id": "honey", "element_id": "back.ingredients", "current_contains": "honey"},
+  {"id": "tagline", "element_id": "back.tagline"},
+  {"id": "barcode", "element_id": "back.barcode"},
+  {"id": "servings", "element_id": "left.nutrition_facts.servings_per_container"},
+  {"id": "serving_size", "element_id": "left.nutrition_facts.serving_size"},
+  {"id": "nf_values", "element_id_prefix": "left.nutrition_facts", "exclude": ["left.nutrition_facts.servings_per_container", "left.nutrition_facts.serving_size", "left.nutrition_facts.added_sugars"]},
+  {"id": "nutrient_icons", "element_id_prefix": "back.nutrient_icons"},
+  {"id": "added_sugars", "element_id": "left.nutrition_facts.added_sugars"},
+  {"id": "sheet_sweetener", "element_id": "sheet.Nutritive Sweetener"},
+  {"id": "sheet_portions", "element_id": "sheet.Portions Selected"},
+  {"id": "sheet_bpn", "element_id": "sheet.BPN"}
+ ],
+ "rows_acceptable_prefixes": [
+  "left.nutrition_facts", "back.nutrient_icons", "sheet.Package Size", "sheet.Number of Servings", "sheet.Ingredient List",
+  "sheet.Dietary", "front.net_quantity", "back_top_flap.no_added_sugar", "sheet.UPC", "sheet.Marketing Copy", "sheet.Notes",
+  "sheet.Front/Back Panel Claims"
+ ],
+ "conflicts_must": [
+  {"id": "honey_pct", "match": [["honey", "9%"], ["honey", "1%", "sheet"]]},
+  {"id": "sheet_ingredients", "match": [["walnut"], ["strawberr"], ["flax"]]},
+  {"id": "dietary", "match": [["vegetarian"]]},
+  {"id": "vegan_resolved", "match": [["vegan", "honey"]]},
+  {"id": "no_added_sugar", "match": [["no added sugar"]]},
+  {"id": "pdp_net_qty", "match": [["net", "front"], ["net", "principal display"], ["net", "oz"]]},
+  {"id": "tree_nuts", "match": [["may contain"], ["tree nut"]]}
+ ],
+ "questions_must": [
+  {"id": "serving_size", "match": [["serving size"]]},
+  {"id": "date_syrup_pct", "match": [["date syrup", "%"], ["date syrup", "percent"]]},
+  {"id": "ingredient_order", "match": [["order"]]},
+  {"id": "nutrition_values", "match": [["nutrition"], ["r&d"], ["nutrient"]]},
+  {"id": "carton_size", "match": [["carton"], ["dieline"]]}
+ ],
+ "dnc_must": [
+  "front_top_flap.logo", "back.logo", "back.produced_by_logo", "front.granola_wordmark", "back.granola_wordmark",
+  "front.packed_with_goodness", "front.berry_crunch_badge", "back.berry_crunch_badge", "front_top_flap.high_grain",
+  "front.product_photo", "back.usda_organic", "front_top_flap.certified_vegan", "back_top_flap.oven_baked",
+  "back_top_flap.gmo_free", "left.recycle_mark", "left.esko_logo", "back.allergen_statement", "back.organic_statement",
+  "back.storage", "back.produced_by"
+ ],
+ "dnc_forbidden": ["back.tagline", "back.net_weight", "back.barcode", "back.ingredients"]
+}
