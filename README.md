@@ -4,7 +4,7 @@
 
 ![ArtBrief: artwork with change overlays, live agent activity with safety-net events, blocking questions, and the brief table](docs/img/brief.png)
 
-**Demo video (< 2 min):** _link here_ · **Live app:** _App Runner URL here_ · Deploy guide: [DEPLOY.md](DEPLOY.md)
+**Demo video (< 2 min):** [watch on Google Drive](https://drive.google.com/file/d/14d4whZ3gCycPWykcUs4C5hEwMa8-X2LE/view?usp=sharing) (offline replay mode, see §7) · Deploy guide: [DEPLOY.md](DEPLOY.md)
 
 ---
 
