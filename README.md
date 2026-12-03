@@ -4,7 +4,15 @@
 
 ![ArtBrief: artwork with change overlays, live agent activity with safety-net events, blocking questions, and the brief table](docs/img/brief.png)
 
-**Demo video (< 2 min):** _link here_ · **Live app:** _App Runner URL here_ · Deploy guide: [DEPLOY.md](DEPLOY.md)
+**Demo video (< 2 min):** _link here_ · Deploy guide: [DEPLOY.md](DEPLOY.md)
+
+> **Submission status: please read.** We didn't have Amazon Bedrock access during the hackathon. Our AWS account is on the Free plan, which doesn't unlock Bedrock model access.
+>
+> - **Built but not run live:** the Ergo integration (`backend/llm.py`: Converse API, `converse_stream`, `toolConfig`, reasoning pass-back, throttling retry) and the App Runner deployment (`Dockerfile`, [DEPLOY.md](DEPLOY.md)). **Neither has been run against live AWS**, so there is no public URL.
+> - **What the demo uses:** **offline replay mode** (`LLM_PROVIDER=replay`). The app replays a **hand-written stub transcript** (`eval/fixtures/stub_partial.json`, labelled *NOT a model*). Everything after the model runs for real on every run: the parser, the tools, the validator, the rule engine, the Q&A loop, locking and export.
+> - **How it is labelled:** the UI shows an amber **Offline replay** badge, and no number in this README is presented as Ergo's.
+> - **No silent failure:** with `LLM_PROVIDER=bedrock` and no credentials, the agent reports `NoCredentialsError: Unable to locate credentials` and the deterministic rules still build the brief.
+> - **To run it on real Ergo:** `python scripts/check_bedrock.py --hello`, then set `ERGO_MODEL_ID`, then run `python -m backend.agent --record` followed by `python -m eval.run` (see [§7](#7-evaluation)).
 
 ---
 
@@ -99,7 +107,7 @@ Beyond the five changes in the email, the run surfaces real problems already in 
 
 | Layer | Technology |
 |---|---|
-| **LLM** | **Amazon Ergo on Amazon Bedrock**, through the boto3 `bedrock-runtime` **Converse API** (`converse_stream`) with native tool use (`toolConfig`). Reasoning blocks are passed back unchanged (with signature) between turns. All model access goes through one module, `backend/llm.py`. |
+| **LLM** | **Amazon Ergo on Amazon Bedrock**, through the boto3 `bedrock-runtime` **Converse API** (`converse_stream`) with native tool use (`toolConfig`). Reasoning blocks are passed back unchanged (with signature) between turns. All model access goes through one module, `backend/llm.py`. *Implemented against the Converse API contract but not yet run against live Bedrock (no access during the hackathon; see the status note at the top).* |
 | Agent | A custom tool loop of 11 tools with a 40-call budget, streaming events to the UI over SSE. A `Recorder` turns any real run into a replay fixture for deterministic regression testing. |
 | Document AI | **PyMuPDF** `get_texttrace()` for text with layers and draw order, vector drawings for dielines and occlusion, and a 150 dpi render for the viewer. **openpyxl / pandas** for the content sheet. |
 | Guardrails | `validator.py`, `impact_rules.py` (about 30 dependency and consistency rules), and `netqty.py` (21 CFR 101.105). |
@@ -133,7 +141,8 @@ Unit tests (`pytest`, 17 tests) cover parser dedupe, the net-quantity converter 
 python -m venv venv; venv\Scripts\activate
 pip install -r requirements.txt
 cd frontend; npm ci; npm run build; cd ..
-copy .env.example .env          # set ERGO_MODEL_ID, or LLM_PROVIDER=replay to run offline
+copy .env.example .env          # defaults to LLM_PROVIDER=replay (offline, no AWS needed)
+                                # for real Ergo: LLM_PROVIDER=bedrock + ERGO_MODEL_ID + AWS credentials
 python -m uvicorn backend.main:app --port 8000
 # open http://127.0.0.1:8000 → "Use sample (Berry Crunch)" → Analyse
 ```
