@@ -121,6 +121,8 @@ Offline check, with the **hand-written stub transcript** (`eval/fixtures/stub_pa
 | Rows precision | 100% | 100% |
 | Fabrication warnings / unverified rows | n/a | 0 / 0 |
 
+> **Status at submission:** our AWS account is on the Free plan, and Bedrock returns `ValidationException: Operation not allowed` for every model, Ergo (`us.amazon.ergo-1.0`) included. IAM was not the cause: the user has AdministratorAccess, and `scripts/check_bedrock.py` diagnoses this. So the demo video runs in **offline replay mode**, which the video says on its title card and the app shows with an amber badge.
+>
 > **These are not Ergo's numbers.** They show that the safety net covers whatever the model misses. To measure Ergo itself, run `python -m backend.agent --record` with Bedrock access (it writes `eval/fixtures/ergo_run1.json`), then `python -m eval.run`. Agent-only recall is the honest measure of the model.
 
 Unit tests (`pytest`, 17 tests) cover parser dedupe, the net-quantity converter and the guardrails.
@@ -152,7 +154,7 @@ backend/   parser, spec, context, llm (only Bedrock touchpoint), agent, tools,
 frontend/  React app: ArtworkViewer, ActivityStream, QuestionsPanel, BriefTable, DncList, DebugPanel
 eval/      expected_brief.json, answers.json, run.py, fixtures/
 tests/     pytest: parser dedupe, net quantity, guardrails
-scripts/   check_bedrock.py, ui_smoke.py (Playwright), dev.ps1
+scripts/   check_bedrock.py, ui_smoke.py + record_demo.py (Playwright), dev.ps1
 docs/      decisions.md (design decisions), demo-script.md
 ```
 

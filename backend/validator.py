@@ -122,8 +122,9 @@ def verify_row(row: BriefRow, ctx: Context, state: SessionState | None = None) -
         else:
             row.verification_note = f"Not found verbatim in {el.id}. Closest text there: \"{closest_snippet(cur, el.text)}\""
 
-    # 4. email quotes must be real
-    if row.origin == "email":
+    # 4. email quotes must be real. A row the user's answer filled in keeps origin="email" (the change
+    # itself was requested), but its source is now "User answer Qn", not a quote, so there's nothing to check.
+    if row.origin == "email" and "User answer" not in row.source:
         src = norm_ws(row.source).strip('"“”')
         if src and src not in norm_ws(ctx.email) and not any(src in s or s in src for s in ctx.sentences):
             warnings.append("Source quote not found in the email.")

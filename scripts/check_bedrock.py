@@ -79,9 +79,21 @@ if __name__ == "__main__":
     else:
         found = scan()
     if a.hello and found:
-        r, mid, _ = found[0]
+        # Ergo is INFERENCE_PROFILE-only: calling the bare model id fails, so prefer a
+        # profile in the default region ("us." first, then "global."), else the first hit.
+        home = a.region or s.region_name or "us-east-1"
+        profs = [f for f in found if f[2] == ["PROFILE"] and f[0] == home]
+        r, mid, _ = (sorted(profs, key=lambda f: not f[1].startswith("us."))[0] if profs else found[0])
         print(f"\nhello-world against {mid} in {r}")
-        hello(r, mid)
+        try:
+            hello(r, mid)
+        except Exception as e:  # noqa: BLE001
+            print("hello-world FAILED:", e)
+            if "Operation not allowed" in str(e):
+                print("  -> Account-level block, not IAM. Typical cause: the AWS account is on the Free plan "
+                      "(check: aws freetier get-account-plan-state). Upgrade to the Paid plan in Billing, or use "
+                      "an account with Bedrock enabled.")
+            sys.exit(1)
         from backend.llm import model_capabilities
         try:
             print("capabilities:", model_capabilities(mid, r))
