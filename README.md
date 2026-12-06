@@ -167,7 +167,7 @@ docs/      decisions.md (design decisions), demo-script.md
 
 ## 10. Limitations and next steps
 
-- **Graphics without text** (logos, certification marks) come from a registry of measured bounding boxes, each confirmed against the drawings in the file. A new carton would need a vision pass to find them.
+- **Graphics without text** (logos, certification mark) come from a registry of measured bounding boxes, each confirmed against the drawings in the file. A new carton would need a vision pass to find them.
 - **Copy fit** is estimated from the old line's measured glyph widths, not from a real reflow in the design tool.
 - **Single-instance state:** sessions live in SQLite on the container. A team deployment would move them to a managed database.
 - **Next:** write the brief back into the artwork as PDF annotations, or as an Esko WebCenter task, so the designer sees each change in place.
